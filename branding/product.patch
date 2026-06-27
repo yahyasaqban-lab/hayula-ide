@@ -1,0 +1,18 @@
+diff --git a/product.json b/product.json
+index abc123..def456 100644
+--- a/product.json
++++ b/product.json
+@@ -1,8 +1,8 @@
+ {
+-  "nameShort": "Code - OSS",
+-  "nameLong": "Code - OSS",
+-  "applicationName": "code-oss",
+-  "dataFolderName": ".vscode-oss",
++  "nameShort": "Hayula IDE",
++  "nameLong": "Hayula IDE \u2014 AI-Powered Coding Environment",
++  "applicationName": "hayula-ide",
++  "dataFolderName": ".hayula-ide",
++  "win32MutexName": "HayulaIDE",
++  "licenseUrl": "https://hayula.xyz/license",
++  "extensionsGallery": {"serviceUrl": "", "cacheUrl": "", "itemUrl": ""},
++  "linkProtectionTrustedDomains": ["https://hayula.xyz", "https://git.hayula.xyz"]
