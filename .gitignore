@@ -1,0 +1,12 @@
+# Hayula IDE — Git ignore
+
+# Clean up extracted VSIX
+extensions/continue-extracted/
+
+# Keep the VSIX binary (it's small relative to the repo)
+# resources/extensions/continue.vsix is tracked
+
+# Build artifacts
+__pycache__/
+*.pyc
+*.pyo
