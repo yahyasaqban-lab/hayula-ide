@@ -3,7 +3,7 @@
 Hayula IDE — VS Code Fork Builder + Extension Bundler
 Usage: ./setup.sh [--build] [--install]
 
-Bundles Continue.dev + Twinny as pre-installed extensions.
+Bundles Continue.dev + Hayula Skills as pre-installed extensions.
 """
 set -e
 
@@ -26,55 +26,63 @@ cd "$REPO_DIR"
 
 # ─── 2. Apply branding patches ──────────────────────────────
 echo "2. Applying Hayula branding..."
-cp "$BRANDING_DIR/product.patch" .
-git apply product.patch 2>/dev/null || echo "   (patches may already be applied)"
+python3 "$BRANDING_DIR/apply-branding.py" "$REPO_DIR"
 
+# Copy theme
+mkdir -p src/vs/workbench/themes
 cp "$BRANDING_DIR/hayula-midnight.json" src/vs/workbench/themes/hayula-midnight.json 2>/dev/null
+echo "   ✅ Hayula Midnight theme copied"
+
+# Copy default settings
 mkdir -p resources/hayula
 cp "$BRANDING_DIR/default-settings.json" resources/hayula/default-settings.json 2>/dev/null
+echo "   ✅ Default settings copied"
 
-# ─── 3. Bundle Continue.dev extension ───────────────────────
-echo "3. Bundling Continue.dev extension..."
-OPENVSX_URL="https://open-vsx.org/api/Continue/continue/linux-x64/2.1.0/file/Continue.continue-2.1.0@linux-x64.vsix"
+# ─── 3. Bundle extensions ───────────────────────────────────
+echo "3. Bundling extensions..."
+mkdir -p .build/extensions
+
+# Continue.dev — download if needed
 CONTINUE_VSIX="$HAYULA_DIR/resources/extensions/continue.vsix"
-
 if [ ! -f "$CONTINUE_VSIX" ]; then
     echo "   Downloading Continue.dev v2.1.0 VSIX..."
     mkdir -p "$(dirname "$CONTINUE_VSIX")"
-    curl -sL -o "$CONTINUE_VSIX" "$OPENVSX_URL"
-    echo "   ✅ Downloaded Continue.dev VSIX"
-elif [ -f "$CONTINUE_VSIX" ]; then
-    echo "   ✅ Continue.dev VSIX already present"
+    # Detect platform
+    case "$(uname -s)" in
+        Darwin) PLATFORM="darwin-arm64" ;;
+        Linux)  PLATFORM="linux-x64" ;;
+        *)      PLATFORM="linux-x64" ;;
+    esac
+    curl -sL -o "$CONTINUE_VSIX" \
+        "https://open-vsx.org/api/Continue/continue/${PLATFORM}/2.1.0/file/Continue.continue-2.1.0@${PLATFORM}.vsix"
 fi
-
-mkdir -p .build/extensions
 cp "$CONTINUE_VSIX" .build/extensions/continue.vsix
 echo "   ✅ Continue.dev VSIX bundled (v2.1.0)"
 
-# ─── 3b. Bundle Hayula Skills extension ─────────────────────
+# Hayula Skills
 SKILLS_VSIX="$HAYULA_DIR/resources/extensions/hayula-skills.vsix"
 if [ -f "$SKILLS_VSIX" ]; then
     cp "$SKILLS_VSIX" .build/extensions/hayula-skills.vsix
     echo "   ✅ Hayula Skills VSIX bundled (v1.0.0)"
 else
-    echo "   ⚠️  hayula-skills.vsix not found — run 'cd extensions/hayula-skills && npx @vscode/vsce package'"
+    echo "   ⚠️  hayula-skills.vsix not found — run: cd extensions/hayula-skills && npx @vscode/vsce package"
 fi
 
-# ─── 4. Install dependencies ────────────────────────────────
+# ─── 4. Install & Build ─────────────────────────────────────
 if [ "$1" = "--build" ]; then
-    echo "4. Installing dependencies..."
-    yarn install --frozen-lockfile
+    echo "4. Installing dependencies (npm install)..."
+    npm install 2>&1 | tail -5
 
-    echo "5. Building Hayula IDE..."
-    yarn compile
+    echo "5. Building Hayula IDE (npm run compile)..."
+    npm run compile 2>&1 | tail -10
 
     echo ""
     echo "✅ Build complete!"
-    echo "   Run: yarn web (for web version)"
-    echo "   Run: yarn watch (for development)"
+    echo "   Run: npm run watch (for development)"
+    echo "   Run: npm run package (for production)"
 fi
 
-# ─── 5. Post-install hint ───────────────────────────────────
+# ─── 5. Post-install info ───────────────────────────────────
 echo ""
 echo "📦 Bundled Extensions:"
 echo "   - Continue.dev v2.1.0 (.build/extensions/continue.vsix)"
@@ -91,5 +99,5 @@ echo "   Continue.dev config pre-seeded at:"
 echo "   $HAYULA_DIR/resources/continue-config/config.json"
 echo "   → cp to ~/.continue/config.json"
 echo ""
-echo "✅ Hayula IDE branding applied!"
+echo "✅ Hayula IDE setup complete!"
 echo "   Location: $REPO_DIR"
