@@ -1,0 +1,77 @@
+{
+  "name": "hayula-skills",
+  "displayName": "Hayula Skills — AI Security & Code Tools",
+  "description": "مهارات Hayula: أوامر أمنية وبرمجية — Security Audit, Exploit PoC, Code Review, Arabic Assistant",
+  "version": "1.0.0",
+  "publisher": "Hayula",
+  "icon": "icon.png",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://git.hayula.xyz/y7/hayula-ide.git"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Machine Learning",
+    "Security",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "hayula.securityAudit",
+        "title": "Hayula: 🔐 Security Audit — فحص أمني"
+      },
+      {
+        "command": "hayula.exploitPoC",
+        "title": "Hayula: 💥 Exploit PoC — إنشاء ثغرة"
+      },
+      {
+        "command": "hayula.codeReview",
+        "title": "Hayula: 👁️ Code Review — مراجعة كود"
+      },
+      {
+        "command": "hayula.arabicAssistant",
+        "title": "Hayula: 🅰️ Arabic Assistant — مساعد عربي"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "hayula.securityAudit",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a"
+      },
+      {
+        "command": "hayula.codeReview",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "hayula.securityAudit",
+          "group": "hayula@1",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "hayula.codeReview",
+          "group": "hayula@2",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "hayula.exploitPoC",
+          "group": "hayula@3",
+          "when": "editorHasSelection"
+        }
+      ]
+    }
+  }
+}

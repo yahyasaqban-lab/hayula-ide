@@ -51,6 +51,15 @@ mkdir -p .build/extensions
 cp "$CONTINUE_VSIX" .build/extensions/continue.vsix
 echo "   ✅ Continue.dev VSIX bundled (v2.1.0)"
 
+# ─── 3b. Bundle Hayula Skills extension ─────────────────────
+SKILLS_VSIX="$HAYULA_DIR/resources/extensions/hayula-skills.vsix"
+if [ -f "$SKILLS_VSIX" ]; then
+    cp "$SKILLS_VSIX" .build/extensions/hayula-skills.vsix
+    echo "   ✅ Hayula Skills VSIX bundled (v1.0.0)"
+else
+    echo "   ⚠️  hayula-skills.vsix not found — run 'cd extensions/hayula-skills && npx @vscode/vsce package'"
+fi
+
 # ─── 4. Install dependencies ────────────────────────────────
 if [ "$1" = "--build" ]; then
     echo "4. Installing dependencies..."
@@ -67,9 +76,13 @@ fi
 
 # ─── 5. Post-install hint ───────────────────────────────────
 echo ""
-echo "📦 Post-install:"
-echo "   After first launch, run:"
+echo "📦 Bundled Extensions:"
+echo "   - Continue.dev v2.1.0 (.build/extensions/continue.vsix)"
+echo "   - Hayula Skills v1.0.0 (.build/extensions/hayula-skills.vsix)"
+echo ""
+echo "   Install with:"
 echo "   hayula-ide --install-extension .build/extensions/continue.vsix"
+echo "   hayula-ide --install-extension .build/extensions/hayula-skills.vsix"
 echo ""
 echo "   Or run the auto-installer:"
 echo "   $HAYULA_DIR/scripts/post-install.sh"

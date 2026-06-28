@@ -36,7 +36,19 @@ hayula-ide/
 | Extension | Version | Role |
 |-----------|---------|------|
 | Continue.dev | 2.1.0 | AI Chat, Edit, Inline Code, Custom Models |
+| Hayula Skills | 1.0.0 | Security Audit, Exploit PoC, Code Review, Arabic Assistant |
 | Twinny | (planned) | FIM Code Completion |
+
+## Hayula Skills Commands
+
+| Command | Keybind | Description | Model |
+|---------|---------|-------------|-------|
+| 🔐 Security Audit | `Ctrl+Shift+A` | Find vulnerabilities | SAIF bugbounty |
+| 💥 Exploit PoC | — | Generate exploit code | SAIF exploit |
+| 👁️ Code Review | `Ctrl+Shift+R` | Review code quality + security | SAIF webapp |
+| 🅰️ Arabic Assistant | — | Ask in Arabic | Averroes-Q-Instruct |
+
+Right-click any selected code → **Hayula** menu for quick access.
 
 ## Models
 

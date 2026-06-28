@@ -2,7 +2,8 @@
 
 # VSIX is downloaded during setup (too large for git)
 resources/extensions/*.vsix
+# except hayula-skills (7KB, built from source)
+!resources/extensions/hayula-skills.vsix
 
-# Clean up extracted VSIX
-extensions/
-continue.vsix
+# Ignore extracted/transient extension build artifacts
+/extensions/continue-extracted/
