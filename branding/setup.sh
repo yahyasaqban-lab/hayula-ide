@@ -7,7 +7,11 @@ Bundles Continue.dev + Hayula Skills as pre-installed extensions.
 """
 set -e
 
-REPO_DIR="$HOME/projects/hayula-ide-source"
+REPO_DIR="${REPO_DIR:-$HOME/projects/hayula-ide-source}"
+# To use external drive:
+#   REPO_DIR="/run/media/y7/SSD/hayula-ide-build" ./setup.sh [--build]
+# Or on macOS:
+#   REPO_DIR="/Volumes/KINGSTON/projects/hayula-ide-source" ./setup.sh [--build]
 BRANDING_DIR="$(cd "$(dirname "$0")" && pwd)"
 HAYULA_DIR="$(cd "$BRANDING_DIR/.." && pwd)"
 
