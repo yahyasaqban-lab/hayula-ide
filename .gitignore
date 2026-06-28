@@ -1,12 +1,8 @@
 # Hayula IDE — Git ignore
 
+# VSIX is downloaded during setup (too large for git)
+resources/extensions/*.vsix
+
 # Clean up extracted VSIX
-extensions/continue-extracted/
-
-# Keep the VSIX binary (it's small relative to the repo)
-# resources/extensions/continue.vsix is tracked
-
-# Build artifacts
-__pycache__/
-*.pyc
-*.pyo
+extensions/
+continue.vsix

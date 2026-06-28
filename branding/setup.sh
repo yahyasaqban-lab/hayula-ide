@@ -35,15 +35,21 @@ cp "$BRANDING_DIR/default-settings.json" resources/hayula/default-settings.json 
 
 # ─── 3. Bundle Continue.dev extension ───────────────────────
 echo "3. Bundling Continue.dev extension..."
+OPENVSX_URL="https://open-vsx.org/api/Continue/continue/linux-x64/2.1.0/file/Continue.continue-2.1.0@linux-x64.vsix"
 CONTINUE_VSIX="$HAYULA_DIR/resources/extensions/continue.vsix"
-if [ -f "$CONTINUE_VSIX" ]; then
-    mkdir -p .build/extensions
-    cp "$CONTINUE_VSIX" .build/extensions/continue.vsix
-    echo "   ✅ Continue.dev VSIX bundled (v2.1.0)"
-else
-    echo "   ⚠️  continue.vsix not found — skipping"
-    echo "     Run: curl -sL -o resources/extensions/continue.vsix <open-vsx-url>"
+
+if [ ! -f "$CONTINUE_VSIX" ]; then
+    echo "   Downloading Continue.dev v2.1.0 VSIX..."
+    mkdir -p "$(dirname "$CONTINUE_VSIX")"
+    curl -sL -o "$CONTINUE_VSIX" "$OPENVSX_URL"
+    echo "   ✅ Downloaded Continue.dev VSIX"
+elif [ -f "$CONTINUE_VSIX" ]; then
+    echo "   ✅ Continue.dev VSIX already present"
 fi
+
+mkdir -p .build/extensions
+cp "$CONTINUE_VSIX" .build/extensions/continue.vsix
+echo "   ✅ Continue.dev VSIX bundled (v2.1.0)"
 
 # ─── 4. Install dependencies ────────────────────────────────
 if [ "$1" = "--build" ]; then

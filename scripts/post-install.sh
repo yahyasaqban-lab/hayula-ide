@@ -15,6 +15,12 @@ echo "================================"
 echo ""
 echo "1. Installing Continue.dev..."
 VSIX="$EXTENSIONS_DIR/continue.vsix"
+
+# Auto-download if missing
+if [ ! -f "$VSIX" ]; then
+    echo "   Downloading Continue.dev v2.1.0..."
+    curl -sL -o "$VSIX" "https://open-vsx.org/api/Continue/continue/linux-x64/2.1.0/file/Continue.continue-2.1.0@linux-x64.vsix"
+fi
 if [ -f "$VSIX" ]; then
     # Check if hayula-ide binary exists
     if command -v hayula-ide &> /dev/null; then
