@@ -15,26 +15,28 @@ app = FastAPI(title="🚀 Hayula AI Gateway", version="1.0.0")
 PORT = int(os.getenv("HAYULA_GATEWAY_PORT", "3456"))
 
 # ─── Backends ───────────────────────────────────────────────
+M2_HOST = os.getenv("M2_HOST", "192.168.8.126")
+
 BACKENDS = {
     "ollama": {
-        "base": "http://localhost:11434",
+        "base": f"http://{M2_HOST}:11434",
         "endpoint": "/api/generate",
         "models": ["qwen3:32b", "deepseek-coder-v2:236b", "deepseek-r1:8b",
                    "llama3.3:70b", "qwen2.5:7b", "llama3.2:3b"]
     },
     "saif": {
-        "base": "http://localhost:8443",
+        "base": f"http://{M2_HOST}:8452",
         "endpoint": "/v1/completions",
         "models": ["router", "webapp", "bugbounty", "exploit", "exploiter",
                    "network", "reveng", "kernel", "browser", "vulndisc"]
     },
     "devil": {
-        "base": "http://localhost:8444",
+        "base": f"http://{M2_HOST}:8444",
         "endpoint": "/v1/completions",
         "models": ["devil", "devil-lora"]
     },
     "averroes": {
-        "base": "http://localhost:8083",
+        "base": f"http://{M2_HOST}:8083",
         "endpoint": "/v1/completions",
         "models": ["averroes", "averroes-q", "default_model"]
     },
@@ -149,14 +151,20 @@ async def query(req: GatewayRequest):
                     f"{BACKENDS['saif']['base']}/v1/completions",
                     json={
                         "prompt": req.prompt,
-                        "model": model_name or "bugbounty",
                         "max_tokens": req.max_tokens,
                         "temperature": req.temperature,
                     }
                 )
                 data = resp.json()
-                output = data.get("output", "")
-                tokens = data.get("tokens_used", 0)
+                if "output" in data:
+                    output = data.get("output", "")
+                    tokens = data.get("tokens_used", 0)
+                elif "choices" in data:
+                    output = data["choices"][0].get("text", "")
+                    tokens = data.get("usage", {}).get("total_tokens", 0)
+                else:
+                    output = str(data)
+                    tokens = 0
             
             elif backend == "devil":
                 resp = await client.post(

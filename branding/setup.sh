@@ -72,6 +72,14 @@ else
     echo "   ⚠️  hayula-skills.vsix not found — run: cd extensions/hayula-skills && npx @vscode/vsce package"
 fi
 
+# Skip if already bundled (Twinny)
+TWINNY_VSIX="$HAYULA_DIR/resources/extensions/twinny.vsix"
+if [ -f "$TWINNY_VSIX" ]; then
+    mkdir -p .build/extensions
+    cp "$TWINNY_VSIX" .build/extensions/twinny.vsix
+    echo "   ✅ Twinny VSIX bundled (v3.23.31)"
+fi
+
 # ─── 4. Install & Build ─────────────────────────────────────
 if [ "$1" = "--build" ]; then
     echo "4. Installing dependencies (npm install)..."

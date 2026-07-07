@@ -7,3 +7,4 @@ resources/extensions/*.vsix
 
 # Ignore extracted/transient extension build artifacts
 /extensions/continue-extracted/
+/extensions/continue-v2.1.0.vsix
