@@ -3,7 +3,34 @@ Routes: Ollama / SAIF / Devil / Averroes / Cloud
 Port: 3456 | Auth: API Keys + Web Login
 """
 
-import os, json, time, re, secrets, hashlib, sqlite3
+import os, json, time, re, secrets, hashlib, sqlite3, asyncio, logging
+
+logger = logging.getLogger(__name__)
+
+
+# ─── Rate Limiter (token bucket, per-IP) ───────────────────────
+class RateLimiter:
+    """Simple async token-bucket limiter for login/register endpoints."""
+    def __init__(self, capacity: float = 10, refill_rate: float = 1.0):
+        self.capacity = capacity
+        self.refill_rate = refill_rate
+        self._buckets: dict = {}
+        self._lock = asyncio.Lock()
+
+    async def allow(self, key: str) -> bool:
+        now = time.time()
+        async with self._lock:
+            b = self._buckets.setdefault(key, {"tokens": self.capacity, "ts": now})
+            b["tokens"] = min(self.capacity, b["tokens"] + (now - b["ts"]) * self.refill_rate)
+            b["ts"] = now
+            if b["tokens"] >= 1:
+                b["tokens"] -= 1
+                return True
+            return False
+
+login_limiter = RateLimiter(capacity=5, refill_rate=0.5)  # 5 burst, 0.5/s refill
+
+
 from typing import Optional
 from pathlib import Path
 from datetime import datetime
@@ -304,7 +331,8 @@ async def _handle_completion(req: GatewayRequest):
             else:
                 raise HTTPException(400, f"Unknown backend: {backend}")
     except Exception as e:
-        raise HTTPException(502, f"Backend {backend} failed: {str(e)}")
+        logger.error(f"Backend {backend} failed: {e}", exc_info=True)
+        raise HTTPException(502, f"Upstream service '{backend}' is unavailable")
     
     latency = (time.time() - start) * 1000
     return GatewayResponse(
@@ -344,17 +372,18 @@ async def list_models():
 # GET /health — Open (for monitoring)
 @app.get("/health")
 async def health():
-    statuses = {}
+    async def _check(name, config):
+        try:
+            if name == "ollama":
+                r = await client.get(f"{config['base']}/api/tags")
+            else:
+                r = await client.get(f"{config['base']}/health")
+            return name, "✅" if r.status_code == 200 else f"⚠️ {r.status_code}"
+        except Exception:
+            return name, "❌ DOWN"
     async with httpx.AsyncClient(timeout=3.0) as client:
-        for name, config in BACKENDS.items():
-            try:
-                if name == "ollama":
-                    r = await client.get(f"{config['base']}/api/tags")
-                else:
-                    r = await client.get(f"{config['base']}/health")
-                statuses[name] = "✅" if r.status_code == 200 else f"⚠️ {r.status_code}"
-            except Exception as e:
-                statuses[name] = "❌ DOWN"
+        results = await asyncio.gather(*(_check(n, c) for n, c in BACKENDS.items()))
+    statuses = dict(results)
     return {
         "status": "🚀 Hayula Gateway v2",
         "backends": statuses,
