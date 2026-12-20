@@ -3,6 +3,26 @@ version: 2.0.0
 schema: v1
 
 models:
+  - name: "Uta Agent (Local :8765 — 22 Coding Tools)"
+    provider: openai
+    model: auto
+    apiBase: http://localhost:8765/v1
+    apiKey: none
+    completionOptions:
+      maxTokens: 8192
+      temperature: 0.3
+    roles: [chat, edit, apply]
+
+  - name: "Local AI Studio (Offline GGUF :8080)"
+    provider: openai
+    model: auto
+    apiBase: http://localhost:8080/v1
+    apiKey: none
+    completionOptions:
+      maxTokens: 4096
+      temperature: 0.3
+    roles: [chat, edit, apply]
+
   - name: "Qwen3-32B (Code & Reasoning)"
     provider: ollama
     model: qwen3:32b
