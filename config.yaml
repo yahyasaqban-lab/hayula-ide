@@ -1,5 +1,5 @@
 name: Hayula IDE
-version: 2.0.0
+version: 2.1.0
 schema: v1
 
 models:
@@ -23,91 +23,37 @@ models:
       temperature: 0.3
     roles: [chat, edit, apply]
 
-  - name: "Qwen3-32B (Code & Reasoning)"
+  - name: "Qwen3-14B (Code & Reasoning)"
     provider: ollama
-    model: qwen3:32b
+    model: qwen3:14b
     apiBase: http://localhost:11434
     completionOptions:
       maxTokens: 8192
       temperature: 0.3
     roles: [chat, edit, apply]
 
-  - name: "DeepSeek-Coder-V2 (Code Expert)"
+  - name: "Qwen2.5-Coder-7B (Fast Coding)"
     provider: ollama
-    model: deepseek-coder-v2:236b
-    apiBase: http://localhost:11434
-    completionOptions:
-      maxTokens: 4096
-      temperature: 0.1
-    roles: [chat, edit]
-
-  - name: "DeepSeek-R1 (Deep Reasoning)"
-    provider: ollama
-    model: deepseek-r1:8b
+    model: qwen2.5-coder:7b
     apiBase: http://localhost:11434
     completionOptions:
       maxTokens: 4096
       temperature: 0.2
-    roles: [chat]
-
-  - name: "Llama3.3-70B (General)"
-    provider: ollama
-    model: llama3.3:70b
-    apiBase: http://localhost:11434
-    completionOptions:
-      maxTokens: 4096
-      temperature: 0.5
-    roles: [chat]
-
-  - name: "Qwen2.5-7B (Fast Chat)"
-    provider: ollama
-    model: qwen2.5:7b
-    apiBase: http://localhost:11434
-    completionOptions:
-      maxTokens: 2048
-      temperature: 0.5
     roles: [chat, edit]
 
-  - name: "SAIF Bug Bounty"
-    provider: openai
-    model: bugbounty
-    apiBase: http://localhost:8443/v1
-    apiKey: none
-    completionOptions:
-      maxTokens: 2000
-      temperature: 0.3
-
-  - name: "SAIF Exploit Dev"
-    provider: openai
-    model: exploit
-    apiBase: http://localhost:8443/v1
-    apiKey: none
-    completionOptions:
-      maxTokens: 2000
-      temperature: 0.5
-
-  - name: "SAIF Code Review"
-    provider: openai
-    model: webapp
-    apiBase: http://localhost:8443/v1
-    apiKey: none
-    completionOptions:
-      maxTokens: 2000
-      temperature: 0.2
-
-  - name: "Averroes-Q (Arabic)"
-    provider: openai
-    model: default_model
-    apiBase: http://localhost:8083/v1
-    apiKey: none
+  - name: "Qwen2.5-3B (Lightweight / Mobile)"
+    provider: ollama
+    model: qwen2.5:3b
+    apiBase: http://localhost:11434
     completionOptions:
       maxTokens: 2048
-      temperature: 0.7
+      temperature: 0.4
+    roles: [chat, edit]
 
 tabAutocompleteModel:
-  name: "Qwen2.5-7B"
+  name: "Qwen2.5-Coder-7B"
   provider: ollama
-  model: qwen2.5:7b
+  model: qwen2.5-coder:7b
   apiBase: http://localhost:11434
 
 slashCommands:
@@ -115,34 +61,20 @@ slashCommands:
     description: Code review
     prompt: |
       Review this code for security, performance, and quality issues.
-    model: SAIF Code Review
+    model: Qwen3-14B (Code & Reasoning)
 
   - name: security
-    description: Security audit
+    description: Defensive security audit
     prompt: |
-      Perform a security audit. Find vulnerabilities and suggest fixes.
-    model: SAIF Bug Bounty
-
-  - name: exploit
-    description: Generate PoC
-    prompt: |
-      Generate working exploit PoC with exact commands.
-    model: SAIF Exploit Dev
+      Perform a defensive security audit. Find vulnerabilities and suggest concrete fixes.
+    model: Qwen3-14B (Code & Reasoning)
 
   - name: arabic
-    description: Write in Arabic
+    description: Assist in Arabic
     prompt: |
-      Write in Arabic using Averroes-Q.
-    model: Averroes-Q (Arabic)
+      Answer clearly and concisely in Arabic.
+    model: Qwen3-14B (Code & Reasoning)
 
 contextProviders:
   - name: codebase
-    params: {}
-  - name: terminal
-    params: {}
-  - name: problems
-    params: {}
-  - name: search
-    params: {}
-  - name: git
     params: {}
